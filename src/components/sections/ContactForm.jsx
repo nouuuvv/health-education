@@ -23,24 +23,24 @@ const ContactForm = () => {
         onSubmit={(e) => e.preventDefault()}
       >
         <div className="flex flex-col md:flex-row gap-6">
-          <input 
-            type="text" 
-            placeholder="Your Name" 
+          <input
+            type="text"
+            placeholder="Your Name"
             className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-wellness-cyan focus:bg-white/10 transition-all text-white placeholder-gray-400"
           />
-          <input 
-            type="email" 
-            placeholder="Your Email" 
+          <input
+            type="email"
+            placeholder="Your Email"
             className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-wellness-cyan focus:bg-white/10 transition-all text-white placeholder-gray-400"
           />
         </div>
-        <textarea 
-          placeholder="Your Message..." 
+        <textarea
+          placeholder="Your Message..."
           rows="5"
           className="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-wellness-cyan focus:bg-white/10 transition-all text-white placeholder-gray-400 resize-none"
         ></textarea>
-        
-        <motion.button 
+
+        <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           className="w-full bg-gradient-to-r from-wellness-cyan to-wellness-green text-white font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] transition-shadow"

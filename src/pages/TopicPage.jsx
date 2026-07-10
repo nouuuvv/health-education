@@ -1,71 +1,57 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Brain, Apple, Moon, Dumbbell, Droplets, ShieldPlus } from 'lucide-react';
-
-const topicData = {
-  'mental-health': { 
-    title: 'Mental Health', 
-    icon: Brain, 
-    color: 'text-purple-400', 
-    glow: 'from-purple-500 to-indigo-500',
-    content: "Mental health includes our emotional, psychological, and social well-being. It affects how we think, feel, and act. It also helps determine how we handle stress, relate to others, and make choices."
-  },
-  'nutrition': { 
-    title: 'Nutrition', 
-    icon: Apple, 
-    color: 'text-red-400', 
-    glow: 'from-red-500 to-orange-500',
-    content: "Good nutrition is a vital part of leading a healthy lifestyle. Combined with physical activity, your diet can help you to reach and maintain a healthy weight, reduce your risk of chronic diseases, and promote your overall health."
-  },
-  'sleep': { 
-    title: 'Sleep', 
-    icon: Moon, 
-    color: 'text-blue-400', 
-    glow: 'from-blue-500 to-cyan-500',
-    content: "Sleep is a complex biological process. While you are sleeping, you are unconscious, but your brain and body functions are still active. Doing a number of important jobs that help you stay healthy and function at your best."
-  },
-  'exercise': { 
-    title: 'Exercise', 
-    icon: Dumbbell, 
-    color: 'text-orange-400', 
-    glow: 'from-orange-500 to-yellow-500',
-    content: "Regular physical activity is one of the most important things you can do for your health. Being physically active can improve your brain health, help manage weight, reduce the risk of disease, and strengthen bones and muscles."
-  },
-  'hydration': { 
-    title: 'Hydration', 
-    icon: Droplets, 
-    color: 'text-cyan-400', 
-    glow: 'from-cyan-500 to-blue-500',
-    content: "Drinking enough water each day is crucial for many reasons: to regulate body temperature, keep joints lubricated, prevent infections, deliver nutrients to cells, and keep organs functioning properly."
-  },
-  'prevention': { 
-    title: 'Disease Prevention', 
-    icon: ShieldPlus, 
-    color: 'text-green-400', 
-    glow: 'from-green-500 to-emerald-500',
-    content: "Disease prevention includes a range of activities — known as 'interventions' — aimed at reducing risks or threats to health. These include screenings, vaccinations, and making healthy choices to safeguard your future wellbeing."
-  },
-};
+import * as LucideIcons from 'lucide-react';
+import { topicsService } from '../services/topics.service';
 
 const TopicPage = () => {
-  const { topicId } = useParams();
+  const { slug } = useParams();
   const navigate = useNavigate();
-  const data = topicData[topicId];
+  const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    const fetchTopic = async () => {
+      try {
+        const topicData = await topicsService.getTopicBySlug(slug);
+        setData(topicData);
+      } catch (error) {
+        console.error('Failed to load topic:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchTopic();
+  }, [slug]);
 
-  if (!data) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center pt-20 text-white">
-        <h2>Topic not found.</h2>
+        <LucideIcons.Loader2 className="w-10 h-10 animate-spin text-wellness-cyan" />
       </div>
     );
   }
 
-  const Icon = data.icon;
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center pt-20 text-white flex-col">
+        <h2 className="text-3xl font-bold mb-4">Topic not found.</h2>
+        <button 
+          onClick={() => navigate('/#topics')} 
+          className="text-wellness-cyan hover:underline"
+        >
+          Return Home
+        </button>
+      </div>
+    );
+  }
+
+  const IconComponent = LucideIcons[data.icon] || LucideIcons.FileText;
+
+  // Since we don't have static colors in the DB for the glowing effect, 
+  // we can randomly assign one or stick to a default wellness theme.
+  const glow = 'from-wellness-green to-wellness-cyan';
 
   return (
     <motion.div 
@@ -78,31 +64,41 @@ const TopicPage = () => {
         onClick={() => navigate('/#topics')} 
         className="flex items-center gap-2 mb-10 text-gray-400 hover:text-wellness-green transition-colors font-medium border-0 bg-transparent"
       >
-        <ArrowLeft size={20} />
+        <LucideIcons.ArrowLeft size={20} />
         Back to Topics
       </button>
 
-      <div className="glassmorphism p-10 md:p-16 relative overflow-hidden rounded-3xl">
-        <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${data.glow} opacity-10 rounded-full blur-[80px] pointer-events-none`}></div>
+      <div className="glassmorphism p-6 md:p-12 relative overflow-hidden rounded-3xl">
+        <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${glow} opacity-10 rounded-full blur-[80px] pointer-events-none`}></div>
         
-        <div className={`inline-flex items-center justify-center p-5 rounded-2xl bg-white/5 border border-white/10 ${data.color} mb-8`}>
-          <Icon size={48} />
+        {/* Render Image or Placeholder Above Content */}
+        <div className="w-full h-64 md:h-96 mb-8 rounded-2xl overflow-hidden bg-slate-900 border border-slate-700/50 flex items-center justify-center relative shadow-xl">
+          {data.image_url ? (
+            <img 
+              src={data.image_url} 
+              alt={data.title} 
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center text-slate-500">
+              <LucideIcons.Image size={64} className="mb-4 opacity-50" />
+              <p>No image available</p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center mb-6 space-x-4">
+          <div className="inline-flex items-center justify-center p-4 rounded-2xl bg-white/5 border border-white/10 text-wellness-cyan shadow-lg">
+            <IconComponent size={32} />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{data.title}</h1>
         </div>
         
-        <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{data.title}</h1>
         <div className="w-20 h-1 bg-gradient-to-r from-wellness-green to-wellness-cyan rounded-full mb-8"></div>
         
-        <p className="text-lg md:text-xl text-gray-300 leading-relaxed max-w-3xl">
+        {/* Content Formatting: preserving line breaks */}
+        <div className="text-lg md:text-xl text-gray-300 leading-relaxed max-w-3xl whitespace-pre-wrap">
           {data.content}
-        </p>
-
-        <div className="mt-12 bg-white/5 p-6 md:p-8 rounded-2xl border border-white/10">
-          <h3 className="text-2xl font-semibold mb-4 text-wellness-cyan">Key Takeaways</h3>
-          <ul className="space-y-4 text-gray-300 list-disc list-inside marker:text-wellness-cyan">
-            <li>Consistency is essential for maintaining this pillar of health.</li>
-            <li>Consult with professionals before making drastic routine changes.</li>
-            <li>Small, daily habits produce massive long-term results over time.</li>
-          </ul>
         </div>
       </div>
     </motion.div>

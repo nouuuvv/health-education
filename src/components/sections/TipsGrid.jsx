@@ -1,28 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import { insightsService } from '../../services/insights.service';
 
 const TipsGrid = () => {
   const [tips, setTips] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // In production, point to the actual backend API URL. Update manually for local testing.
-    axios.get('http://localhost:5000/tips')
-      .then(res => {
-        setTips(res.data);
-        setLoading(false);
-      })
-      .catch(err => {
+    const fetchTips = async () => {
+      try {
+        const data = await insightsService.getInsights();
+        setTips(data);
+      } catch (err) {
         console.error('Error fetching tips:', err);
-        // Fallback for visual demo when backend is off
-        setTips([
-          { id: 1, title: 'Morning Hydration', description: 'Drink a glass of water immediately after waking up to kickstart metabolism.', category: 'Hydration' },
-          { id: 2, title: 'Digital Sunset', description: 'Avoid screens 1 hour before bed for deeper, restorative sleep.', category: 'Sleep' },
-          { id: 3, title: 'Mindful Eating', description: 'Take 20 minutes to eat your meals to improve digestion & satiety.', category: 'Nutrition' }
-        ]);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+    
+    fetchTips();
   }, []);
 
   return (

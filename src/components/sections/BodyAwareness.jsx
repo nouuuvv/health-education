@@ -35,21 +35,21 @@ const BodyAwareness = () => {
         <p className="text-gray-400 mb-8 max-w-md leading-relaxed">
           Click the glowing nodes on the body silhouette to reveal essential facts about your interconnected systems and how to care for them.
         </p>
-        
+
         <div className="relative h-[500px] w-full max-w-[250px] mx-auto flex items-center justify-center">
-           <BodySilhouette />
-           
-           {bodyZones.map((zone) => (
-             <motion.button
-               key={zone.id}
-               className={`absolute w-6 h-6 rounded-full -ml-3 -mt-3 shadow-[0_0_15px_currentColor] z-10 ${activeZone === zone.id ? 'bg-wellness-cyan text-wellness-cyan scale-125' : 'bg-wellness-green/70 text-wellness-green hover:bg-wellness-green hover:text-wellness-green'}`}
-               style={{ left: zone.x, top: zone.y }}
-               whileHover={{ scale: 1.2 }}
-               onClick={() => setActiveZone(zone.id)}
-             >
-                <div className="absolute inset-0 bg-current rounded-full animate-ping opacity-30"></div>
-             </motion.button>
-           ))}
+          <BodySilhouette />
+
+          {bodyZones.map((zone) => (
+            <motion.button
+              key={zone.id}
+              className={`absolute w-6 h-6 rounded-full -ml-3 -mt-3 shadow-[0_0_15px_currentColor] z-10 ${activeZone === zone.id ? 'bg-wellness-cyan text-wellness-cyan scale-125' : 'bg-wellness-green/70 text-wellness-green hover:bg-wellness-green hover:text-wellness-green'}`}
+              style={{ left: zone.x, top: zone.y }}
+              whileHover={{ scale: 1.2 }}
+              onClick={() => setActiveZone(zone.id)}
+            >
+              <div className="absolute inset-0 bg-current rounded-full animate-ping opacity-30"></div>
+            </motion.button>
+          ))}
         </div>
       </div>
 
